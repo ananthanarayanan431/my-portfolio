@@ -13,6 +13,17 @@ export interface Experience {
 
 export const EXPERIENCE: Experience[] = [
   {
+    company: 'AgentDrops',
+    role: 'Founder',
+    start: 'November 2026',
+    end: null,
+    url: 'https://agentdrops.tech/',
+    logo: '/logos/agentdrops.png',
+    summary:
+      'Founded AgentDrops, a research-first AI company. We build agentic products, voice agents and custom software, and test every idea in our lab before building it for clients. We also publish open-source tools like endofmodel and redactllm.',
+    highlights: [],
+  },
+  {
     company: 'Worksmith Tech',
     role: 'Founding Engineer',
     start: 'October 2026',
@@ -21,17 +32,6 @@ export const EXPERIENCE: Experience[] = [
     logo: '/logos/worksmith.svg',
     summary:
       'Founding engineer at Worksmith, which builds AI agents for business chores and intelligence for decisions. Building a self-evolving knowledge graph.',
-    highlights: [],
-  },
-  {
-    company: 'Agent Drops',
-    role: 'Content Creator',
-    start: 'June 2025',
-    end: null,
-    url: 'https://github.com/Agentdrops',
-    logo: '/logos/agent-drops.jpg',
-    summary:
-      'Share practical insights on AI agents, company brains, RAG and knowledge graphs. Publish open-source Python tools: endofmodel warns you before an LLM model is deprecated, and redactllm keeps personal data out of LLM APIs.',
     highlights: [],
   },
   {

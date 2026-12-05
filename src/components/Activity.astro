@@ -4,36 +4,235 @@ import { SITE } from '../config/site';
 const profile = `https://github.com/${SITE.githubUser}`;
 ---
 
-<a href={profile} target="_blank" rel="noopener noreferrer" class="activity">
-  <img
-    src={`https://ghchart.rshah.org/2dd4bf/${SITE.githubUser}`}
-    alt={`GitHub contribution graph for ${SITE.githubUser}`}
-    loading="lazy"
-  />
-</a>
+<section aria-label="GitHub contributions" data-contrib data-user={SITE.githubUser}>
+  <div class="contrib-head">
+    <h2 class="h-sec">Contributions</h2>
+    <span class="contrib-total" data-contrib-total></span>
+  </div>
+  <div class="contrib-scroll" data-contrib-target>
+    <div class="contrib-loading" aria-hidden="true"></div>
+  </div>
+  <noscript>
+    <p class="contrib-fallback">
+      See my contributions on <a href={profile}>GitHub</a>.
+    </p>
+  </noscript>
+</section>
+
+<script>
+  import { monthLabels, toWeeks, type Day } from '../lib/contributions-calendar';
+
+  interface ApiResponse {
+    total: Record<string, number>;
+    contributions: Day[];
+  }
+
+  const WEEKDAYS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
+  let cached: Promise<ApiResponse> | null = null;
+
+  function el(tag: string, cls?: string, text?: string): HTMLElement {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function render(target: HTMLElement, days: Day[]) {
+    const weeks = toWeeks(days);
+    const cal = el('div', 'contrib-cal');
+
+    const months = el('div', 'contrib-months');
+    monthLabels(weeks).forEach((label) => months.append(el('span', undefined, label)));
+
+    const body = el('div', 'contrib-body');
+    const weekdays = el('div', 'contrib-weekdays');
+    WEEKDAYS.forEach((label) => weekdays.append(el('span', undefined, label)));
+
+    const grid = el('div', 'contrib-weeks');
+    weeks.forEach((week) => {
+      const col = el('div', 'contrib-week');
+      week.forEach((d) => {
+        const cell = el('span', d ? 'contrib-cell' : 'contrib-cell contrib-empty');
+        if (d) {
+          cell.dataset.level = String(d.level);
+          cell.title = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${d.date}`;
+        }
+        col.append(cell);
+      });
+      grid.append(col);
+    });
+    body.append(weekdays, grid);
+
+    const legend = el('div', 'contrib-legend');
+    legend.append(el('span', undefined, 'Less'));
+    [0, 1, 2, 3, 4].forEach((level) => {
+      const cell = el('span', 'contrib-cell');
+      cell.dataset.level = String(level);
+      legend.append(cell);
+    });
+    legend.append(el('span', undefined, 'More'));
+
+    cal.append(months, body, legend);
+    target.replaceChildren(cal);
+  }
+
+  function initContributions() {
+    const root = document.querySelector<HTMLElement>('[data-contrib]');
+    if (!root) return;
+    const user = root.dataset.user!;
+    const target = root.querySelector<HTMLElement>('[data-contrib-target]')!;
+    const total = root.querySelector<HTMLElement>('[data-contrib-total]')!;
+
+    cached ??= fetch(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<ApiResponse>;
+    });
+
+    cached
+      .then((data) => {
+        render(target, data.contributions);
+        const count = data.total.lastYear ?? 0;
+        total.textContent = `${count.toLocaleString()} in the last year`;
+      })
+      .catch(() => {
+        cached = null;
+        const p = el('p', 'contrib-fallback', 'Could not load contributions. See them on ');
+        const a = document.createElement('a');
+        a.href = `https://github.com/${user}`;
+        a.textContent = 'GitHub';
+        p.append(a, '.');
+        target.replaceChildren(p);
+      });
+  }
+
+  document.addEventListener('astro:page-load', initContributions);
+</script>
 
 <style>
-  .activity {
-    display: block;
+  .contrib-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .contrib-head .h-sec {
+    margin-bottom: 0;
+  }
+
+  .contrib-total {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .contrib-scroll {
+    margin-top: 12px;
     overflow-x: auto;
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    transition: border-color 0.15s;
+    padding-bottom: 4px;
   }
 
-  .activity:hover {
-    border-color: var(--line-2);
+  .contrib-loading {
+    height: 135px;
+    border-radius: 4px;
+    background: var(--surface);
   }
 
-  img {
-    display: block;
-    width: 100%;
+  .contrib-fallback {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .contrib-fallback a,
+  .contrib-scroll :global(.contrib-fallback a) {
+    color: var(--accent);
+  }
+
+  .contrib-scroll :global(.contrib-cal) {
+    --cell: 12px;
+    --gap: 3px;
+    display: inline-block;
     min-width: 640px;
   }
 
-  /* The chart service draws empty days in light gray; flip them dark while keeping the teal hue. */
-  :global(:root[data-theme='dark']) img {
-    filter: invert(1) hue-rotate(180deg);
+  .contrib-scroll :global(.contrib-months) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(var(--cell) + var(--gap));
+    margin-left: 30px;
+    margin-bottom: 4px;
+    font-size: 0.625rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .contrib-scroll :global(.contrib-body) {
+    display: flex;
+    gap: 6px;
+  }
+
+  .contrib-scroll :global(.contrib-weekdays) {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    row-gap: var(--gap);
+    width: 24px;
+    font-size: 0.625rem;
+    line-height: var(--cell);
+    color: var(--muted);
+  }
+
+  .contrib-scroll :global(.contrib-weeks) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--cell);
+    column-gap: var(--gap);
+  }
+
+  .contrib-scroll :global(.contrib-week) {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    row-gap: var(--gap);
+  }
+
+  .contrib-scroll :global(.contrib-cell) {
+    display: block;
+    width: var(--cell, 12px);
+    height: var(--cell, 12px);
+    border-radius: 2px;
+    background: var(--contrib-0);
+  }
+
+  .contrib-scroll :global(.contrib-empty) {
+    background: transparent;
+  }
+
+  .contrib-scroll :global(.contrib-cell[data-level='1']) {
+    background: var(--contrib-1);
+  }
+
+  .contrib-scroll :global(.contrib-cell[data-level='2']) {
+    background: var(--contrib-2);
+  }
+
+  .contrib-scroll :global(.contrib-cell[data-level='3']) {
+    background: var(--contrib-3);
+  }
+
+  .contrib-scroll :global(.contrib-cell[data-level='4']) {
+    background: var(--contrib-4);
+  }
+
+  .contrib-scroll :global(.contrib-legend) {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 8px;
+    margin-left: 30px;
+    font-size: 0.625rem;
+    color: var(--muted);
+  }
+
+  .contrib-scroll :global(.contrib-legend span:first-child),
+  .contrib-scroll :global(.contrib-legend span:last-child) {
+    margin: 0 4px;
   }
 </style>

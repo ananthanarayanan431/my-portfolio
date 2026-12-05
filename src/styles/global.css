@@ -18,6 +18,11 @@
   --pre-text: #e5e7eb;
   --quote-bg: #f9fafb;
   --gold: #a16207;
+  --contrib-0: #ebedf0;
+  --contrib-1: #9be9a8;
+  --contrib-2: #40c463;
+  --contrib-3: #30a14e;
+  --contrib-4: #216e39;
 }
 
 :root[data-theme=dark] {
@@ -37,6 +42,11 @@
   --pre-text: #d1d5dc;
   --quote-bg: #101828;
   --gold: #fbbf24;
+  --contrib-0: #161b22;
+  --contrib-1: #0e4429;
+  --contrib-2: #006d32;
+  --contrib-3: #26a641;
+  --contrib-4: #39d353;
   color-scheme: dark;
 }
 

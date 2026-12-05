@@ -38,17 +38,14 @@ const featured = featuredProjects(await getCollection('projects'), 4);
         <Experience />
       </section>
 
-      <section>
-        <h2 class="h-sec">Activity</h2>
-        <Activity />
-      </section>
-
       <WorkTabs projects={featured} />
 
       <section>
         <h2 class="h-sec">Skills</h2>
         <Skills />
       </section>
+
+      <Activity />
     </div>
 
     <Sidebar />

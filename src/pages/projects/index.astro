@@ -9,16 +9,15 @@ const projects = sortProjects(await getCollection('projects'));
 ---
 
 <BaseLayout title={`Projects | ${SITE.name}`} description={`Projects by ${SITE.name}.`}>
-  <section class="py-12">
-    <h1 class="text-3xl font-bold tracking-tight">Projects</h1>
-    {
-      projects.length === 0 ? (
-        <p class="mt-6 text-[var(--text-muted)]">No projects yet.</p>
-      ) : (
-        <div class="mt-8">
-          <ProjectIndex projects={projects} />
-        </div>
-      )
-    }
+  <section>
+    <h1 class="page-title">Projects</h1>
+    <p class="body-sm intro">Things I've built, mostly around AI agents and LLM systems.</p>
+    {projects.length === 0 ? <p class="body-sm">No projects yet.</p> : <ProjectIndex projects={projects} />}
   </section>
 </BaseLayout>
+
+<style>
+  .intro {
+    margin-bottom: 24px;
+  }
+</style>

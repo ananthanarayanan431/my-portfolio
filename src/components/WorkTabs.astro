@@ -1,0 +1,202 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectIndex from './ProjectIndex.astro';
+import { CONTRIBUTIONS } from '../data/contributions';
+import PackageList from './PackageList.astro';
+import { inlineCodeToHtml } from '../lib/inline-code';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="work" aria-label="Selected work" data-work-tabs>
+  <div class="tabs-bar">
+    <div class="tabs" role="tablist" aria-label="Selected work">
+      <button
+        type="button"
+        role="tab"
+        id="tab-projects"
+        aria-controls="panel-projects"
+        aria-selected="true"
+        class="tab on"
+        data-tab="projects">Projects</button
+      >
+      <button
+        type="button"
+        role="tab"
+        id="tab-contributions"
+        aria-controls="contributions"
+        aria-selected="false"
+        class="tab"
+        data-tab="contributions">Open Source contributions</button
+      >
+      <button
+        type="button"
+        role="tab"
+        id="tab-packages"
+        aria-controls="packages"
+        aria-selected="false"
+        class="tab"
+        data-tab="packages">Open Source packages</button
+      >
+    </div>
+    <a href="/projects" class="view-all" data-view-all>View all →</a>
+  </div>
+
+  <div id="panel-projects" role="tabpanel" aria-labelledby="tab-projects" class="panel">
+    {projects.length === 0 ? <p class="empty">No projects yet.</p> : <ProjectIndex projects={projects} />}
+  </div>
+
+  <div id="contributions" role="tabpanel" aria-labelledby="tab-contributions" class="panel-inactive">
+    <div class="rows">
+      {
+        CONTRIBUTIONS.map((c) => (
+          <div class:list={['row', c.highlight && 'row-highlight']}>
+            <div class="row-box" aria-hidden="true">
+              {c.project.charAt(0).toUpperCase()}
+            </div>
+            <div class="row-body">
+              <div class="row-title">
+                <a href={c.url} target="_blank" rel="noopener noreferrer">
+                  {c.project}
+                </a>
+                <span class="row-pr">#{c.pr}</span>
+              </div>
+              <p class="row-desc" set:html={inlineCodeToHtml(c.summary)} />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div id="packages" role="tabpanel" aria-labelledby="tab-packages" class="panel-inactive">
+    <PackageList />
+  </div>
+</section>
+
+<script>
+  function select(root: HTMLElement, name: string) {
+    root.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((tab) => {
+      const on = tab.dataset.tab === name;
+      tab.classList.toggle('on', on);
+      tab.setAttribute('aria-selected', String(on));
+      document.getElementById(tab.getAttribute('aria-controls')!)?.classList.toggle('panel-inactive', !on);
+    });
+    const viewAll = root.querySelector<HTMLElement>('[data-view-all]');
+    if (viewAll) viewAll.hidden = name !== 'projects';
+  }
+
+  function openFromHash() {
+    const root = document.querySelector<HTMLElement>('[data-work-tabs]');
+    if (!root || location.hash !== '#contributions') return;
+    select(root, 'contributions');
+    root.scrollIntoView();
+  }
+
+  function initWorkTabs() {
+    const root = document.querySelector<HTMLElement>('[data-work-tabs]');
+    if (!root) return;
+    root.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((tab) =>
+      tab.addEventListener('click', () => select(root, tab.dataset.tab!)),
+    );
+    openFromHash();
+  }
+
+  document.addEventListener('astro:page-load', initWorkTabs);
+
+  // Same-page links to #contributions (e.g. the sidebar's "All →") don't fire astro:page-load,
+  // and Astro's router updates history before setting the hash, so no hashchange fires either.
+  // Catch the click in the capture phase, before the router, and reveal the panel so the
+  // router's own scroll-to-hash lands on it.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!link) return;
+      const url = new URL(link.href, location.href);
+      if (url.hash !== '#contributions' || url.pathname !== location.pathname) return;
+      const root = document.querySelector<HTMLElement>('[data-work-tabs]');
+      if (root) select(root, 'contributions');
+    },
+    true,
+  );
+  window.addEventListener('hashchange', openFromHash);
+</script>
+
+<style>
+  .tabs-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 20px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: none;
+    white-space: nowrap;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+    padding: 0 0 8px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.15s;
+    margin-bottom: -1px;
+  }
+
+  .tab:hover {
+    color: var(--hover);
+  }
+
+  .tab.on {
+    color: var(--text-strong);
+    border-bottom-color: var(--accent);
+  }
+
+  .view-all {
+    flex: none;
+    padding-bottom: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  .view-all:hover {
+    color: var(--hover);
+  }
+
+  .view-all[hidden] {
+    display: none;
+  }
+
+  /* Inactive panels hide only when JS is running, so without JS both stay reachable. */
+  :global(html.js) .panel-inactive {
+    display: none;
+  }
+
+  .empty {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+</style>

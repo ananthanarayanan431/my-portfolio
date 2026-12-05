@@ -11,21 +11,14 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   items.length > 0 && (
-    <nav aria-label="On this page" class="toc text-sm">
-      <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+    <nav aria-label="On this page" class="toc" data-toc>
+      <button type="button" class="toc-toggle" data-toc-toggle aria-expanded="false">
         On this page
-      </p>
-      <ul class="space-y-1.5 border-l border-[var(--border)]">
+      </button>
+      <ul>
         {items.map((h) => (
-          <li>
-            <a
-              href={`#${h.slug}`}
-              data-toc-link={h.slug}
-              class:list={[
-                '-ml-px block border-l border-transparent leading-snug text-[var(--text-muted)] hover:text-[var(--text)]',
-                h.depth === 2 ? 'pl-3' : 'pl-6 text-xs',
-              ]}
-            >
+          <li class:list={[h.depth === 3 && 'toc-sub']}>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>
               {h.text}
             </a>
           </li>
@@ -36,24 +29,104 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 }
 
 <style>
-  .toc :global(a[aria-current='true']) {
-    border-color: var(--text);
+  .toc {
+    font-size: 0.75rem;
+    order: -1;
+  }
+
+  .toc-toggle {
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .toc-toggle::after {
+    content: ' +';
+  }
+
+  .toc.toc-open .toc-toggle::after {
+    content: ' −';
+  }
+
+  ul {
+    display: none;
+    gap: 8px;
+    margin-top: 12px;
+    border-left: 1px solid var(--line-2);
+    padding-left: 12px;
+  }
+
+  .toc.toc-open ul {
+    display: grid;
+  }
+
+  .toc-sub {
+    padding-left: 12px;
+  }
+
+  a {
+    display: block;
+    line-height: 1.375;
     color: var(--text);
-    font-weight: 500;
+    transition: color 0.15s;
+  }
+
+  a:hover,
+  a[aria-current='true'] {
+    color: var(--accent);
+  }
+
+  @media (min-width: 1024px) {
+    .toc {
+      order: 0;
+      position: sticky;
+      top: 32px;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+
+    .toc-toggle {
+      pointer-events: none;
+    }
+
+    .toc-toggle::after,
+    .toc.toc-open .toc-toggle::after {
+      content: '';
+    }
+
+    ul {
+      display: grid;
+    }
   }
 </style>
 
 <script>
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
-  const sections = [...new Set([...links].map((l) => l.dataset.tocLink!))]
-    .map((id) => document.getElementById(id))
-    .filter((el): el is HTMLElement => el !== null);
+  function initToc() {
+    const toc = document.querySelector<HTMLElement>('[data-toc]');
+    if (!toc) return;
 
-  const setActive = (id: string) => {
-    links.forEach((l) => l.setAttribute('aria-current', String(l.dataset.tocLink === id)));
-  };
+    const toggle = toc.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+    toggle?.addEventListener('click', () => {
+      const open = toc.classList.toggle('toc-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
 
-  if (sections.length > 0) {
+    const links = toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    const sections = [...links]
+      .map((l) => document.getElementById(l.dataset.tocLink!))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+
+    const setActive = (id: string) => {
+      links.forEach((l) => l.setAttribute('aria-current', String(l.dataset.tocLink === id)));
+    };
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting);
@@ -62,5 +135,8 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       { rootMargin: '0px 0px -75% 0px' },
     );
     sections.forEach((s) => observer.observe(s));
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
   }
+
+  document.addEventListener('astro:page-load', initToc);
 </script>

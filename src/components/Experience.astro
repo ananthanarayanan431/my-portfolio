@@ -2,36 +2,102 @@
 import { EXPERIENCE } from '../data/experience';
 ---
 
-<ol class="space-y-8">
+<div class="stack-5">
   {
-    EXPERIENCE.map((job) => (
-      <li>
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="font-medium">
-            {job.role} &middot;{' '}
+    EXPERIENCE.map((job) => {
+      const meta = `${job.company} · ${job.start} – ${job.end ?? 'Present'}`;
+      return (
+        <div class="exp">
+          <div class="exp-logo" aria-hidden="true">
+            {job.logo ? (
+              <img src={job.logo} alt="" width="28" height="28" loading="lazy" />
+            ) : (
+              <span>{job.company.charAt(0)}</span>
+            )}
+          </div>
+          <div class="exp-body">
+            <div class="exp-role">{job.role}</div>
             {job.url ? (
-              <a
-                href={job.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-[var(--accent)] hover:underline"
-              >
-                {job.company}
+              <a class="exp-meta" href={job.url} target="_blank" rel="noopener noreferrer">
+                {meta}
               </a>
             ) : (
-              <span class="text-[var(--accent)]">{job.company}</span>
+              <span class="exp-meta">{meta}</span>
             )}
-          </h3>
-          <p class="text-sm text-[var(--text-muted)]">
-            {job.start} &ndash; {job.end ?? 'Present'}
-          </p>
+            {job.summary && <p class="exp-summary">{job.summary}</p>}
+          </div>
         </div>
-        <ul class="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--text-muted)]">
-          {job.highlights.map((point) => (
-            <li>{point}</li>
-          ))}
-        </ul>
-      </li>
-    ))
+      );
+    })
   }
-</ol>
+</div>
+
+<style>
+  .stack-5 {
+    display: grid;
+    gap: 20px;
+  }
+
+  .exp {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* White tile so every logo reads the same on light and dark backgrounds. */
+  .exp-logo {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .exp-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .exp-logo span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6a7282;
+  }
+
+  .exp-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .exp-role {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    margin-bottom: 2px;
+  }
+
+  .exp-meta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  a.exp-meta:hover {
+    color: var(--hover);
+  }
+
+  .exp-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+</style>

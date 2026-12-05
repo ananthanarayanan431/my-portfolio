@@ -6,6 +6,8 @@ export interface Contribution {
   pr: number;
   url: string;
   summary: string;
+  /** Show this entry in the gold highlight color. */
+  highlight?: boolean;
 }
 
 export const CONTRIBUTIONS: Contribution[] = [
@@ -27,6 +29,7 @@ export const CONTRIBUTIONS: Contribution[] = [
     project: 'google/adk-python',
     pr: 3988,
     url: 'https://github.com/google/adk-python/pull/3988',
+    highlight: true,
     summary:
       'Fixed a `TypeError: \'NoneType\' object is not iterable` crash when an agent used as a tool returned no content parts, which broke multi-agent workflows. Merged into main via Copybara.',
   },

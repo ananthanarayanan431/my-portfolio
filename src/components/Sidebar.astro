@@ -101,7 +101,7 @@ const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
       {
         CONTRIBUTIONS.map((c) => (
           <li>
-            <p class="side-oss-title">
+            <p class:list={['side-oss-title', c.highlight && 'side-oss-highlight']}>
               {c.project}
               <span class="side-pr">
                 <a href={c.url} target="_blank" rel="noopener noreferrer">
@@ -272,6 +272,11 @@ const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
 
   .side-writing .side-oss-title .side-pr a:hover {
     color: var(--accent);
+  }
+
+  .side-oss-highlight,
+  .side-writing .side-oss-highlight .side-pr a {
+    color: var(--gold);
   }
 
   .side-oss-text {

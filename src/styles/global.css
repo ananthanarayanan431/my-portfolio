@@ -220,6 +220,17 @@ body {
   color: var(--accent);
 }
 
+/* Standout entry: gold title, PR number and icon box (the reference's highlight color). */
+.row-highlight .row-title,
+.row-highlight .row-pr,
+.row-highlight .row-box {
+  color: var(--gold);
+}
+
+.row-highlight .row-box {
+  border-color: var(--gold);
+}
+
 .row-meta {
   margin-top: 2px;
   font-size: 0.75rem;

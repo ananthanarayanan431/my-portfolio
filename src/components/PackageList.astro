@@ -1,0 +1,259 @@
+---
+import { PACKAGES } from '../data/packages';
+import { inlineCodeToHtml } from '../lib/inline-code';
+
+const GITHUB_PATH =
+  'M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z';
+---
+
+<div class="pkgs">
+  {
+    PACKAGES.map((pkg) => (
+      <article class="pkg">
+        <header class="pkg-head">
+          <img class="pkg-logo" src={pkg.logo} alt="" width="44" height="44" loading="lazy" />
+          <div class="pkg-id">
+            <h3 class="pkg-name">
+              <a href={pkg.repoUrl} target="_blank" rel="noopener noreferrer">
+                {pkg.name}
+              </a>
+            </h3>
+            <p class="pkg-tagline">{pkg.tagline}</p>
+          </div>
+          <nav class="pkg-links" aria-label={`${pkg.name} links`}>
+            <a class="pkg-link pkg-link-gh" href={pkg.repoUrl} target="_blank" rel="noopener noreferrer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={GITHUB_PATH} />
+              </svg>
+              GitHub
+            </a>
+            <a class="pkg-link pkg-link-pypi" href={pkg.registryUrl} target="_blank" rel="noopener noreferrer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+                <path d="m3 8 9 5 9-5M12 13v8" />
+              </svg>
+              PyPI
+            </a>
+          </nav>
+        </header>
+
+        <div class="pkg-blocks">
+          <section class="pkg-block pkg-problem">
+            <h4>The problem</h4>
+            <p set:html={inlineCodeToHtml(pkg.why)} />
+          </section>
+          <section class="pkg-block pkg-solution">
+            <h4>What it does</h4>
+            <p set:html={inlineCodeToHtml(pkg.useCase)} />
+          </section>
+        </div>
+
+        <footer class="pkg-foot">
+          <code class="pkg-install">
+            <span class="pkg-prompt" aria-hidden="true">$</span>
+            {pkg.install}
+          </code>
+          <ul class="chips pkg-tags">
+            {pkg.tags.map((tag) => (
+              <li class="chip">{tag}</li>
+            ))}
+          </ul>
+        </footer>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .pkgs {
+    display: grid;
+    gap: 16px;
+    padding-top: 4px;
+  }
+
+  .pkg {
+    padding: 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .pkg-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pkg-logo {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+
+  .pkg-id {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pkg-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-strong);
+  }
+
+  .pkg-name a:hover {
+    text-decoration: underline;
+  }
+
+  .pkg-tagline {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .pkg-links {
+    flex: none;
+    display: flex;
+    gap: 8px;
+  }
+
+  .pkg-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .pkg-link-gh {
+    color: var(--accent);
+  }
+
+  .pkg-link-gh:hover {
+    border-color: var(--accent);
+  }
+
+  .pkg-link-pypi {
+    color: var(--text);
+  }
+
+  .pkg-link-pypi:hover {
+    border-color: var(--faint);
+    color: var(--text-strong);
+  }
+
+  .pkg-blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .pkg-block {
+    padding: 2px 0 2px 12px;
+    border-left: 2px solid;
+  }
+
+  .pkg-block h4 {
+    margin-bottom: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .pkg-block p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .pkg-block p :global(code) {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    color: var(--text-strong);
+  }
+
+  .pkg-problem {
+    border-color: var(--gold);
+  }
+
+  .pkg-problem h4 {
+    color: var(--gold);
+  }
+
+  .pkg-solution {
+    border-color: var(--accent);
+  }
+
+  .pkg-solution h4 {
+    color: var(--accent);
+  }
+
+  .pkg-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .pkg-install {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--pre-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    color: var(--pre-text);
+  }
+
+  .pkg-prompt {
+    color: var(--accent);
+    user-select: none;
+  }
+
+  :global(:root[data-theme='light']) .pkg-prompt {
+    color: #5eead4;
+  }
+
+  .pkg-tags .chip {
+    font-size: 0.6875rem;
+    padding: 1px 8px;
+  }
+
+  @media (min-width: 768px) {
+    .pkg-blocks {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pkg-head {
+      flex-wrap: wrap;
+    }
+
+    .pkg-links {
+      width: 100%;
+      padding-left: 56px;
+    }
+  }
+</style>

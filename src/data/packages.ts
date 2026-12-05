@@ -10,6 +10,8 @@ export interface Package {
   install: string;
   repoUrl: string;
   registryUrl: string;
+  /** Path under /public to the package logo. */
+  logo: string;
   tags: string[];
 }
 
@@ -23,6 +25,7 @@ export const PACKAGES: Package[] = [
     install: 'pip install endofmodel',
     repoUrl: 'https://github.com/Agentdrops/endofmodel',
     registryUrl: 'https://pypi.org/project/endofmodel/',
+    logo: '/logos/packages/endofmodel.svg',
     tags: ['Python', 'OpenAI', 'Anthropic', 'LiteLLM', 'LangChain', 'GitHub Action'],
   },
   {
@@ -34,6 +37,7 @@ export const PACKAGES: Package[] = [
     install: 'pip install redactllm',
     repoUrl: 'https://github.com/Agentdrops/redactllm',
     registryUrl: 'https://pypi.org/project/redactllm/',
+    logo: '/logos/packages/redactllm.png',
     tags: ['Python', 'Privacy', 'OpenAI', 'Anthropic', 'Gemini', 'Google ADK'],
   },
 ];

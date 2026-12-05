@@ -214,6 +214,19 @@ body {
   text-decoration: underline;
 }
 
+/* GitHub link beside a project title: accent-colored with the GitHub mark. */
+.row-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: 1px;
+  color: var(--accent);
+}
+
+.row-gh:hover {
+  color: var(--accent-hover);
+}
+
 .row-pr {
   margin-left: 6px;
   font-weight: 400;

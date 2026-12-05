@@ -1,4 +1,4 @@
-// TODO(user): replace placeholders with real contributions.
+// Merged pull requests to other people's open-source projects, newest first.
 // `summary` supports `backtick` spans, rendered as inline code.
 
 export interface Contribution {
@@ -10,15 +10,24 @@ export interface Contribution {
 
 export const CONTRIBUTIONS: Contribution[] = [
   {
-    project: 'PLACEHOLDER',
-    pr: 0,
-    url: 'https://github.com/ananthanarayanan431',
-    summary: 'Placeholder — replace with a real contribution.',
+    project: 'drift-ui',
+    pr: 111,
+    url: 'https://github.com/drift-ui/ui/pull/111',
+    summary:
+      'Added an `address-input` component that follows each country’s field order, labels and postal code rules, with built-in layouts for 8 countries.',
   },
   {
-    project: 'PLACEHOLDER',
-    pr: 0,
-    url: 'https://github.com/ananthanarayanan431',
-    summary: 'Placeholder — replace with a real contribution.',
+    project: 'drift-ui',
+    pr: 110,
+    url: 'https://github.com/drift-ui/ui/pull/110',
+    summary:
+      'Let the `date-time-range` picker accept typed ranges like `last 7 days` or `next fri 3pm`, parsed live with no new dependency.',
+  },
+  {
+    project: 'Data Science Materials',
+    pr: 24,
+    url: 'https://github.com/krishnaik06/The-Grand-Complete-Data-Science-Materials/pull/24',
+    summary:
+      'Added a LangChain app for chatting with PDFs: upload a file, then ask questions answered from its content.',
   },
 ];

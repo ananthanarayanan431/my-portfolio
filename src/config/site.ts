@@ -11,13 +11,15 @@ export interface NavItem {
 
 export const SITE = {
   name: 'Anantha Narayanan',
-  title: 'Product Engineer, AI Agents & LLM Systems',
+  title: 'Founding Engineer, AI Agents & LLM Systems',
   description:
-    'Product engineer building production AI agents, Text-to-SQL systems, multi-agent research pipelines, and real-time voice agents.',
-  bio: 'I build production AI systems: ReAct and multi-agent architectures with LangGraph, RAG pipelines, LLM-as-a-Judge evaluation, and real-time voice agents over WebRTC. Currently a Product Engineer at Oraczen; previously a Software Engineer at Launch Ventures. B.Tech in Artificial Intelligence and Data Science from Sri Sairam Engineering College.',
+    'Founding engineer building production AI agents, Text-to-SQL systems, multi-agent research pipelines, and real-time voice agents.',
+  bio: 'I build production AI systems: ReAct and multi-agent architectures with LangGraph, RAG pipelines, LLM-as-a-Judge evaluation, and real-time voice agents over WebRTC. Currently a Founding Engineer at Worksmith Tech; previously at Oraczen, Launch Ventures and Shade6. B.Tech in Artificial Intelligence and Data Science from Sri Sairam Engineering College.',
   location: 'Hyderabad, India',
   handle: '@ananthanarayanan431',
   education: 'B.Tech AI & DS',
+  certification: 'Claude Certified',
+  languages: 'English, Tamil',
   linkedinUser: 'rananthanarayananofficial',
   email: 'me@ananthanarayanan.com',
   photo: '/profile.jpg',

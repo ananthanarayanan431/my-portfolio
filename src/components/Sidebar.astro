@@ -34,6 +34,20 @@ const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
       </li>
       <li>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="9" r="6"></circle>
+          <path d="M8.5 14 7 22l5-3 5 3-1.5-8"></path>
+        </svg>
+        <span>{SITE.certification}</span>
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+        </svg>
+        <span>{SITE.languages}</span>
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>
         </svg>
         <a href={`mailto:${SITE.email}`}>Open to work</a>

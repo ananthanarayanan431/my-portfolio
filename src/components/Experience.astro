@@ -7,16 +7,25 @@ import { EXPERIENCE } from '../data/experience';
     EXPERIENCE.map((job) => {
       const meta = `${job.company} · ${job.start} – ${job.end ?? 'Present'}`;
       return (
-        <div>
-          <div class="exp-role">{job.role}</div>
-          {job.url ? (
-            <a class="exp-meta" href={job.url} target="_blank" rel="noopener noreferrer">
-              {meta}
-            </a>
-          ) : (
-            <span class="exp-meta">{meta}</span>
-          )}
-          <p class="exp-summary">{job.summary}</p>
+        <div class="exp">
+          <div class="exp-logo" aria-hidden="true">
+            {job.logo ? (
+              <img src={job.logo} alt="" width="28" height="28" loading="lazy" />
+            ) : (
+              <span>{job.company.charAt(0)}</span>
+            )}
+          </div>
+          <div class="exp-body">
+            <div class="exp-role">{job.role}</div>
+            {job.url ? (
+              <a class="exp-meta" href={job.url} target="_blank" rel="noopener noreferrer">
+                {meta}
+              </a>
+            ) : (
+              <span class="exp-meta">{meta}</span>
+            )}
+            {job.summary && <p class="exp-summary">{job.summary}</p>}
+          </div>
         </div>
       );
     })
@@ -27,6 +36,44 @@ import { EXPERIENCE } from '../data/experience';
   .stack-5 {
     display: grid;
     gap: 20px;
+  }
+
+  .exp {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* White tile so every logo reads the same on light and dark backgrounds. */
+  .exp-logo {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .exp-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .exp-logo span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6a7282;
+  }
+
+  .exp-body {
+    flex: 1;
+    min-width: 0;
   }
 
   .exp-role {

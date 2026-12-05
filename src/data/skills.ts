@@ -13,6 +13,9 @@ export const SKILLS: SkillGroup[] = [
     items: [
       'LangChain',
       'LangGraph',
+      'Anthropic Claude',
+      'Claude Code',
+      'Claude Skills',
       'LlamaIndex',
       'CrewAI',
       'Google ADK',
@@ -23,7 +26,7 @@ export const SKILLS: SkillGroup[] = [
   },
   {
     category: 'Web & Protocols',
-    items: ['Vue.js', 'FastAPI', 'Tailwind CSS', 'Pinia', 'MCP', 'A2A', 'AG-UI', 'WebRTC'],
+    items: ['React', 'Vue.js', 'FastAPI', 'Tailwind CSS', 'Pinia', 'MCP', 'A2A', 'AG-UI', 'WebRTC'],
   },
   {
     category: 'Databases & Vector Stores',
@@ -40,10 +43,10 @@ export const SKILLS: SkillGroup[] = [
   },
   {
     category: 'Developer Tools',
-    items: ['Git/GitHub', 'Docker', 'Dev Containers', 'Cursor', 'Antigravity', 'pytest'],
+    items: ['Git/GitHub', 'Docker', 'AWS', 'Dev Containers', 'Cursor', 'Antigravity', 'pytest'],
   },
   {
     category: 'Libraries',
-    items: ['pandas', 'NumPy', 'Matplotlib', 'RAGAS', 'NeMo Guardrails', 'Custom RAG Pipelines'],
+    items: ['pandas', 'NumPy', 'Matplotlib', 'RAGAS', 'NeMo Guardrails', 'Custom RAG Pipelines', 'Advanced RAG', 'Context Engineering', 'Knowledge Graphs'],
   },
 ];

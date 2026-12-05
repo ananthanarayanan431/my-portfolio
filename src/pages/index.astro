@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import Section from '../components/Section.astro';
+import Sidebar from '../components/Sidebar.astro';
 import Activity from '../components/Activity.astro';
 import Experience from '../components/Experience.astro';
 import Skills from '../components/Skills.astro';
@@ -15,53 +15,75 @@ const featured = featuredProjects(await getCollection('projects'), 4);
 
 <BaseLayout title={`${SITE.name} | ${SITE.title}`} description={SITE.description}>
   <Hero />
-  <Section title="Activity" subtitle="GitHub contributions over the last year.">
-    <Activity />
-  </Section>
-  <Section title="Projects" subtitle="Some of the things I've been building." href="/projects">
-    {
-      featured.length === 0 ? (
-        <p class="text-[var(--text-muted)]">No projects yet.</p>
-      ) : (
+  <div class="layout">
+    <div class="col">
+      <section>
+        <h2 class="h-sec">About</h2>
+        <p class="body-sm">
+          I build <strong>AI agents that ship to production</strong> and keep working when real users
+          show up.
+        </p>
+        <p class="body-sm">
+          Product Engineer at Oraczen with 2+ years in AI. I design multi-agent systems, RAG
+          pipelines, LLM-as-a-Judge evaluations, and real-time voice agents over WebRTC.
+        </p>
+        <p class="body-sm">
+          I also write about what I build, so other engineers can ship production AI instead of just
+          following tutorials.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="h-sec">Experience</h2>
+        <Experience />
+      </section>
+
+      <section>
+        <h2 class="h-sec">Activity</h2>
+        <Activity />
+      </section>
+
+      <section id="projects" aria-label="Selected work">
+        <h2 class="h-sec">Projects</h2>
         <ProjectIndex projects={featured} />
-      )
-    }
-  </Section>
-  <Section title="Experience" subtitle="Where I've worked.">
-    <Experience />
-  </Section>
-  <Section title="Skills" subtitle="Tools and technologies I use.">
-    <Skills />
-  </Section>
-  <Section
-    title="Contact"
-    subtitle="Building something with AI agents? I'm open to roles, collaborations, and consulting."
-  >
-    <a
-      href={`mailto:${SITE.email}`}
-      class="text-lg font-medium underline decoration-[var(--border)] underline-offset-4 hover:decoration-[var(--text)]"
-    >
-      {SITE.email}
-    </a>
-    <p class="mt-4 text-sm text-[var(--text-muted)]">
-      You can also reach me on{' '}
-      {
-        SITE.socials
-          .filter((social) => social.icon !== 'email')
-          .map((social, i, list) => (
-            <>
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-[var(--text)] underline decoration-[var(--border)] underline-offset-4 hover:decoration-[var(--text)]"
-              >
-                {social.label}
-              </a>
-              {i < list.length - 1 ? ' or ' : '.'}
-            </>
-          ))
-      }
-    </p>
-  </Section>
+      </section>
+
+      <section>
+        <h2 class="h-sec">Skills</h2>
+        <Skills />
+      </section>
+    </div>
+
+    <Sidebar />
+  </div>
 </BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .col {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  @media (min-width: 640px) {
+    .col {
+      gap: 32px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 40px;
+      align-items: stretch;
+    }
+  }
+</style>

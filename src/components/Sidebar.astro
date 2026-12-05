@@ -1,0 +1,315 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '../config/site';
+import { CONTRIBUTIONS } from '../data/contributions';
+import { inlineCodeToHtml } from '../lib/inline-code';
+import { filterDrafts, sortPostsByDate } from '../lib/posts';
+
+const RECENT_POSTS = 5;
+const posts = sortPostsByDate(
+  filterDrafts(await getCollection('blog'), !import.meta.env.PROD),
+).slice(0, RECENT_POSTS);
+
+const github = SITE.socials.find((s) => s.icon === 'github')!;
+const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
+---
+
+<aside class="aside" aria-label="Profile details">
+  <div class="side-block side-lg">
+    <h3>Info</h3>
+    <ul class="side-list">
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path>
+          <circle cx="12" cy="9.5" r="2.5"></circle>
+        </svg>
+        <span>{SITE.location}</span>
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 9l10-5 10 5-10 5z"></path>
+          <path d="M6 11v5c3 2 9 2 12 0v-5"></path>
+        </svg>
+        <span>{SITE.education}</span>
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>
+        </svg>
+        <a href={`mailto:${SITE.email}`}>Open to work</a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="side-rule side-lg"></div>
+
+  <div class="side-block side-lg">
+    <h3>Contact</h3>
+    <ul class="side-list side-contact">
+      <li>
+        <a href={github.href} target="_blank" rel="me noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+          </svg>
+          <span>github.com/{SITE.githubUser}</span>
+        </a>
+      </li>
+      <li>
+        <a href={`mailto:${SITE.email}`}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <path d="m3 7 9 6 9-6"></path>
+          </svg>
+          <span>{SITE.email}</span>
+        </a>
+      </li>
+      <li>
+        <a href={linkedin.href} target="_blank" rel="me noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>
+            <rect x="2" y="9" width="4" height="12"></rect>
+            <circle cx="4" cy="4" r="2"></circle>
+          </svg>
+          <span>{SITE.linkedinUser}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <section class="side-writing">
+    <div class="side-head">
+      <h2>Recent writing</h2>
+      <a class="side-all" href="/blog">All →</a>
+    </div>
+    <ul>
+      {
+        posts.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="side-writing side-oss">
+    <div class="side-head">
+      <h2>Open source contributions</h2>
+      <a class="side-all" href="/#contributions">All →</a>
+    </div>
+    <ul>
+      {
+        CONTRIBUTIONS.map((c) => (
+          <li>
+            <p class="side-oss-title">
+              {c.project}
+              <span class="side-pr">
+                <a href={c.url} target="_blank" rel="noopener noreferrer">
+                  #{c.pr}
+                </a>
+              </span>
+            </p>
+            <p class="side-oss-text" set:html={inlineCodeToHtml(c.summary)} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</aside>
+
+<style>
+  .aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .side-lg {
+    display: none;
+  }
+
+  .side-block h3,
+  .side-head h2 {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .side-block h3 {
+    margin-bottom: 12px;
+  }
+
+  .side-list {
+    display: grid;
+    gap: 10px;
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+
+  .side-list li {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .side-list svg {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .side-list a:hover {
+    text-decoration: underline;
+  }
+
+  .side-contact li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    transition: color 0.15s;
+  }
+
+  .side-contact li a:hover {
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .side-contact span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .side-rule {
+    border-top: 1px solid var(--line-2);
+  }
+
+  .side-writing {
+    border-top: 1px solid var(--line-2);
+    padding-top: 20px;
+  }
+
+  .side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .side-all {
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .side-all:hover {
+    color: var(--accent-hover);
+  }
+
+  .side-writing ul {
+    display: grid;
+    gap: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+    padding-right: 8px;
+  }
+
+  .side-writing:not(.side-oss) ul {
+    max-height: 190px;
+  }
+
+  .side-writing ul::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .side-writing ul::-webkit-scrollbar-thumb {
+    background: var(--line-2);
+    border-radius: 3px;
+  }
+
+  .side-writing li a {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.375;
+    color: var(--text);
+  }
+
+  .side-writing li a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .side-oss ul {
+    gap: 14px;
+    max-height: 420px;
+  }
+
+  .side-oss-title {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.375;
+    color: var(--text-strong);
+  }
+
+  .side-pr {
+    margin-left: 4px;
+  }
+
+  .side-writing .side-oss-title .side-pr a {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--faint);
+  }
+
+  .side-writing .side-oss-title .side-pr a:hover {
+    color: var(--accent);
+  }
+
+  .side-oss-text {
+    margin-top: 2px;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .side-oss-text :global(code) {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--code-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95em;
+    color: var(--text);
+  }
+
+  @media (min-width: 1024px) {
+    .aside {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-lg {
+      display: block;
+    }
+
+    .side-oss {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-oss ul {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: none;
+    }
+  }
+</style>

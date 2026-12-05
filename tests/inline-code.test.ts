@@ -17,4 +17,18 @@ describe('inlineCodeToHtml', () => {
   it('leaves an unmatched backtick literal', () => {
     expect(inlineCodeToHtml('odd ` tick')).toBe('odd ` tick');
   });
+
+  it('wraps **double-asterisk** spans in <strong>', () => {
+    expect(inlineCodeToHtml('flags **deprecated models** fast')).toBe(
+      'flags <strong>deprecated models</strong> fast',
+    );
+  });
+
+  it('escapes HTML inside bold spans', () => {
+    expect(inlineCodeToHtml('**<b>**')).toBe('<strong>&lt;b&gt;</strong>');
+  });
+
+  it('leaves unmatched double asterisks literal', () => {
+    expect(inlineCodeToHtml('a ** b')).toBe('a ** b');
+  });
 });

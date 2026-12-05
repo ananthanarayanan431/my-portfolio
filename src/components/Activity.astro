@@ -31,4 +31,9 @@ const profile = `https://github.com/${SITE.githubUser}`;
     width: 100%;
     min-width: 640px;
   }
+
+  /* The chart service draws empty days in light gray; flip them dark while keeping the teal hue. */
+  :global(:root[data-theme='dark']) img {
+    filter: invert(1) hue-rotate(180deg);
+  }
 </style>

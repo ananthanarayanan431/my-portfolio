@@ -16,6 +16,7 @@ import { EXPERIENCE } from '../data/experience';
           ) : (
             <span class="exp-meta">{meta}</span>
           )}
+          <p class="exp-summary">{job.summary}</p>
         </div>
       );
     })
@@ -44,5 +45,12 @@ import { EXPERIENCE } from '../data/experience';
 
   a.exp-meta:hover {
     color: var(--hover);
+  }
+
+  .exp-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
   }
 </style>

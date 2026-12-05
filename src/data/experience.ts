@@ -77,6 +77,8 @@ export const EXPERIENCE: Experience[] = [
     end: 'July 2024',
     url: 'https://www.shade6.com/',
     logo: '/logos/shade6.png',
+    summary:
+      'Learned how to fine-tune language models and worked on AI and generative AI applications, building the foundation for my later work on production agents.',
     highlights: [],
   },
 ];

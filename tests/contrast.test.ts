@@ -29,9 +29,12 @@ describe('contrastRatio', () => {
 
 describe('design token accessibility', () => {
   const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-  const hero = readFileSync(new URL('../src/components/Hero.astro', import.meta.url), 'utf8');
+  const head = readFileSync(new URL('../src/components/BaseHead.astro', import.meta.url), 'utf8');
 
-  const THEMES = [{ label: 'light', selector: ':root {' }];
+  const THEMES = [
+    { label: 'light', selector: ':root {' },
+    { label: 'dark', selector: ':root[data-theme=dark] {' },
+  ];
 
   // The CTA renders --bg-coloured text on an --accent background at 14px / font-medium,
   // which is NOT "large text", so WCAG AA demands 4.5:1 rather than 3:1. The same pair also
@@ -50,9 +53,9 @@ describe('design token accessibility', () => {
     });
   }
 
-  it('does not use white text on the accent CTA', () => {
-    const cta = hero.slice(hero.indexOf('href={SITE.resumePath}'));
-    expect(cta).not.toMatch(/text-white/);
-    expect(cta).toMatch(/text-\[var\(--bg\)\]/);
+  it('bootstraps theme before paint and after view transitions', () => {
+    expect(head).toContain('is:inline');
+    expect(head).toContain('localStorage');
+    expect(head).toContain('astro:after-swap');
   });
 });

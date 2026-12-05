@@ -7,7 +7,7 @@ import Sidebar from '../components/Sidebar.astro';
 import Activity from '../components/Activity.astro';
 import Experience from '../components/Experience.astro';
 import Skills from '../components/Skills.astro';
-import ProjectIndex from '../components/ProjectIndex.astro';
+import WorkTabs from '../components/WorkTabs.astro';
 import { featuredProjects } from '../lib/projects';
 
 const featured = featuredProjects(await getCollection('projects'), 4);
@@ -43,10 +43,7 @@ const featured = featuredProjects(await getCollection('projects'), 4);
         <Activity />
       </section>
 
-      <section id="projects" aria-label="Selected work">
-        <h2 class="h-sec">Projects</h2>
-        <ProjectIndex projects={featured} />
-      </section>
+      <WorkTabs projects={featured} />
 
       <section>
         <h2 class="h-sec">Skills</h2>

@@ -4,16 +4,31 @@ import { SITE } from '../config/site';
 const profile = `https://github.com/${SITE.githubUser}`;
 ---
 
-<a
-  href={profile}
-  target="_blank"
-  rel="noopener noreferrer"
-  class="block overflow-x-auto rounded-lg border border-[var(--border)] p-4"
->
+<a href={profile} target="_blank" rel="noopener noreferrer" class="activity">
   <img
-    src={`https://ghchart.rshah.org/16161a/${SITE.githubUser}`}
+    src={`https://ghchart.rshah.org/2dd4bf/${SITE.githubUser}`}
     alt={`GitHub contribution graph for ${SITE.githubUser}`}
     loading="lazy"
-    class="min-w-[640px] w-full"
   />
 </a>
+
+<style>
+  .activity {
+    display: block;
+    overflow-x: auto;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: border-color 0.15s;
+  }
+
+  .activity:hover {
+    border-color: var(--line-2);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+  }
+</style>

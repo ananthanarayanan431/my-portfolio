@@ -139,3 +139,106 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Shared list rows (projects, contributions) */
+.rows {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  padding: 16px 0;
+  border-radius: 6px;
+  transition: background-color 0.15s;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.row-box {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.375;
+  color: var(--text-strong);
+}
+
+.row:hover .row-title > a:first-child {
+  text-decoration: underline;
+}
+
+.row-docs {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.row-docs:hover {
+  color: var(--hover);
+  text-decoration: underline;
+}
+
+.row-pr {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.row-meta {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.row-desc {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.625;
+  color: var(--text);
+}
+
+.row-desc strong {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.row-desc code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  color: var(--text-strong);
+}
+
+.row-tags {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--faint);
+}

@@ -1,0 +1,153 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectIndex from './ProjectIndex.astro';
+import { CONTRIBUTIONS } from '../data/contributions';
+import { inlineCodeToHtml } from '../lib/inline-code';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="work" aria-label="Selected work" data-work-tabs>
+  <div class="tabs-bar">
+    <div class="tabs" role="tablist" aria-label="Selected work">
+      <button
+        type="button"
+        role="tab"
+        id="tab-projects"
+        aria-controls="panel-projects"
+        aria-selected="true"
+        class="tab on"
+        data-tab="projects">Projects</button
+      >
+      <button
+        type="button"
+        role="tab"
+        id="tab-contributions"
+        aria-controls="contributions"
+        aria-selected="false"
+        class="tab"
+        data-tab="contributions">Open Source contributions</button
+      >
+    </div>
+    <a href="/projects" class="view-all" data-view-all>View all →</a>
+  </div>
+
+  <div id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+    {projects.length === 0 ? <p class="empty">No projects yet.</p> : <ProjectIndex projects={projects} />}
+  </div>
+
+  <div id="contributions" role="tabpanel" aria-labelledby="tab-contributions" hidden>
+    <div class="rows">
+      {
+        CONTRIBUTIONS.map((c) => (
+          <div class="row">
+            <div class="row-box" aria-hidden="true">
+              {c.project.charAt(0).toUpperCase()}
+            </div>
+            <div class="row-body">
+              <div class="row-title">
+                <a href={c.url} target="_blank" rel="noopener noreferrer">
+                  {c.project}
+                </a>
+                <span class="row-pr">#{c.pr}</span>
+              </div>
+              <p class="row-desc" set:html={inlineCodeToHtml(c.summary)} />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initWorkTabs() {
+    const root = document.querySelector<HTMLElement>('[data-work-tabs]');
+    if (!root) return;
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const viewAll = root.querySelector<HTMLElement>('[data-view-all]');
+
+    function select(name: string) {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.tab === name;
+        tab.classList.toggle('on', on);
+        tab.setAttribute('aria-selected', String(on));
+        const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      if (viewAll) viewAll.hidden = name !== 'projects';
+    }
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => select(tab.dataset.tab!)));
+    if (location.hash === '#contributions') {
+      select('contributions');
+      root.scrollIntoView();
+    }
+  }
+
+  document.addEventListener('astro:page-load', initWorkTabs);
+</script>
+
+<style>
+  .tabs-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tab {
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+    padding: 0 0 8px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.15s;
+    margin-bottom: -1px;
+  }
+
+  .tab:hover {
+    color: var(--hover);
+  }
+
+  .tab.on {
+    color: var(--text-strong);
+    border-bottom-color: var(--accent);
+  }
+
+  .view-all {
+    flex: none;
+    padding-bottom: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  .view-all:hover {
+    color: var(--hover);
+  }
+
+  .view-all[hidden] {
+    display: none;
+  }
+
+  .empty {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { inlineCodeToHtml } from '../src/lib/inline-code';
+
+describe('inlineCodeToHtml', () => {
+  it('wraps backtick spans in <code>', () => {
+    expect(inlineCodeToHtml('fix `a` and `b`')).toBe('fix <code>a</code> and <code>b</code>');
+  });
+
+  it('escapes HTML in plain text', () => {
+    expect(inlineCodeToHtml('a < b & c')).toBe('a &lt; b &amp; c');
+  });
+
+  it('escapes HTML inside code spans', () => {
+    expect(inlineCodeToHtml('`<String>` tag')).toBe('<code>&lt;String&gt;</code> tag');
+  });
+
+  it('leaves an unmatched backtick literal', () => {
+    expect(inlineCodeToHtml('odd ` tick')).toBe('odd ` tick');
+  });
+});

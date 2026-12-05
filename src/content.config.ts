@@ -13,6 +13,8 @@ const projects = defineCollection({
     featured: z.boolean().default(false),
     order: z.number().optional(),
     year: z.string().optional(),
+    /** GitHub star count, shown highlighted in gold. */
+    stars: z.number().int().nonnegative().optional(),
   }),
 });
 

@@ -227,6 +227,18 @@ body {
   color: var(--accent-hover);
 }
 
+/* Star count beside a project title, in the reference's gold highlight. */
+.row-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: 1px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
 .row-pr {
   margin-left: 6px;
   font-weight: 400;

@@ -17,7 +17,7 @@ function splitName(name: string): [string, string | undefined] {
 <div class="rows">
   {
     projects.map((project) => {
-      const { name, description, tech, repoUrl, liveUrl } = project.data;
+      const { name, description, tech, repoUrl, liveUrl, stars } = project.data;
       const [title, tagline] = splitName(name);
       return (
         <div class="row">
@@ -40,6 +40,14 @@ function splitName(name: string): [string, string | undefined] {
                   </svg>
                   GitHub
                 </a>
+              )}
+              {stars !== undefined && (
+                <span class="row-stars" aria-label={`${stars} GitHub stars`}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path>
+                  </svg>
+                  {stars.toLocaleString()} stars
+                </span>
               )}
               {liveUrl && (
                 <a class="row-docs" href={liveUrl} target="_blank" rel="noopener noreferrer">

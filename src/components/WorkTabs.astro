@@ -55,8 +55,12 @@ const { projects } = Astro.props;
       {
         CONTRIBUTIONS.map((c) => (
           <div class:list={['row', c.highlight && 'row-highlight']}>
-            <div class="row-box" aria-hidden="true">
-              {c.project.charAt(0).toUpperCase()}
+            <div class:list={['row-box', c.logo && 'logo-box']} aria-hidden="true">
+              {c.logo ? (
+                <img src={c.logo} alt="" width="28" height="28" loading="lazy" />
+              ) : (
+                c.project.charAt(0).toUpperCase()
+              )}
             </div>
             <div class="row-body">
               <div class="row-title">

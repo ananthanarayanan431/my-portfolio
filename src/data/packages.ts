@@ -12,6 +12,8 @@ export interface Package {
   /** Path under /public to the package logo. */
   logo: string;
   tags: string[];
+  /** GitHub stars; shown only when set. */
+  stars?: number;
 }
 
 export const PACKAGES: Package[] = [
@@ -25,6 +27,7 @@ export const PACKAGES: Package[] = [
     registryUrl: 'https://pypi.org/project/endofmodel/',
     logo: '/logos/packages/endofmodel.svg',
     tags: ['OpenAI', 'Anthropic', 'LiteLLM', 'LangChain'],
+    stars: 6,
   },
   {
     name: 'redactllm',
@@ -36,5 +39,16 @@ export const PACKAGES: Package[] = [
     registryUrl: 'https://pypi.org/project/redactllm/',
     logo: '/logos/packages/redactllm.png',
     tags: ['OpenAI', 'Anthropic', 'Gemini', 'Google ADK'],
+  },
+  {
+    name: 'toolglot',
+    tagline: 'One tool schema, every model',
+    summary:
+      'Each LLM provider accepts a different slice of JSON Schema, and one unsupported keyword fails the whole request. toolglot **rewrites tool schemas so every provider accepts them**, **reports each change**, and **validates arguments against your original schema**.',
+    install: 'pip install toolglot',
+    repoUrl: 'https://github.com/Agentdrops/toolglot',
+    registryUrl: 'https://pypi.org/project/toolglot/',
+    logo: '/logos/packages/toolglot.svg',
+    tags: ['OpenAI', 'Anthropic', 'Gemini', 'DeepSeek', 'MCP'],
   },
 ];

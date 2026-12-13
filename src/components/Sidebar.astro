@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
 import { CONTRIBUTIONS } from '../data/contributions';
 import { inlineCodeToHtml } from '../lib/inline-code';
+import SocialStats from './SocialStats.astro';
 import { filterDrafts, sortPostsByDate } from '../lib/posts';
 
 const RECENT_POSTS = 5;
@@ -88,6 +89,11 @@ const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
         </a>
       </li>
     </ul>
+  </div>
+
+  <div class="side-block">
+    <h3>Stats</h3>
+    <SocialStats />
   </div>
 
   <section class="side-writing">

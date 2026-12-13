@@ -1,0 +1,101 @@
+---
+import { SITE } from '../config/site';
+import { SOCIAL_STATS } from '../data/social-stats';
+
+let { githubFollowers, githubRepos } = SOCIAL_STATS;
+try {
+  const res = await fetch(`https://api.github.com/users/${SITE.githubUser}`, {
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  if (res.ok) {
+    const data = (await res.json()) as { followers?: number; public_repos?: number };
+    githubFollowers = data.followers ?? githubFollowers;
+    githubRepos = data.public_repos ?? githubRepos;
+  }
+} catch {
+  // Offline build: keep the fallback numbers.
+}
+
+const githubUrl = `https://github.com/${SITE.githubUser}`;
+const linkedinUrl = `https://www.linkedin.com/in/${SITE.linkedinUser}/`;
+const { linkedinFollowers } = SOCIAL_STATS;
+---
+
+<div class="stats" data-github-user={SITE.githubUser}>
+  <a class="stat" href={`${githubUrl}?tab=followers`} target="_blank" rel="noopener noreferrer">
+    <span class="stat-num" data-stat="followers">{githubFollowers.toLocaleString('en-US')}</span>
+    <span class="stat-label">GitHub followers</span>
+  </a>
+  <a class="stat" href={`${githubUrl}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+    <span class="stat-num" data-stat="public_repos">{githubRepos.toLocaleString('en-US')}</span>
+    <span class="stat-label">Public repos</span>
+  </a>
+  {
+    linkedinFollowers !== null && (
+      <a class="stat" href={linkedinUrl} target="_blank" rel="noopener noreferrer">
+        <span class="stat-num">{linkedinFollowers.toLocaleString('en-US')}+</span>
+        <span class="stat-label">LinkedIn followers</span>
+      </a>
+    )
+  }
+</div>
+
+<script>
+  // Refresh the GitHub numbers so they stay current between deploys.
+  const box = document.querySelector<HTMLElement>('.stats[data-github-user]');
+  const user = box?.dataset.githubUser;
+  if (box && user) {
+    fetch(`https://api.github.com/users/${user}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: Record<string, unknown> | null) => {
+        if (!data) return;
+        box.querySelectorAll<HTMLElement>('[data-stat]').forEach((el) => {
+          const value = data[el.dataset.stat!];
+          if (typeof value === 'number') el.textContent = value.toLocaleString('en-US');
+        });
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    min-width: 0;
+    transition: background-color 0.15s;
+  }
+
+  .stat + .stat {
+    border-left: 1px solid var(--line-2);
+  }
+
+  .stat:hover {
+    background: var(--line);
+  }
+
+  .stat-num {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-label {
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+</style>

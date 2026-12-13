@@ -20,7 +20,7 @@ export const EXPERIENCE: Experience[] = [
     url: 'https://agentdrops.tech/',
     logo: '/logos/agentdrops.png',
     summary:
-      'Founded AgentDrops, a research-first AI company. We build agentic products, voice agents and custom software, and test every idea in our lab before building it for clients. We also publish open-source tools like endofmodel and redactllm.',
+      'Founded AgentDrops, a research-first AI company. We build agentic products, voice agents and custom software, and test every idea in our lab before building it for clients. We also publish open-source tools like endofmodel, redactllm and toolglot.',
     highlights: [],
   },
   {

@@ -39,6 +39,14 @@ const GITHUB_PATH =
             >
               PyPI
             </a>
+            {pkg.stars !== undefined && (
+              <span class="row-stars" aria-label={`${pkg.stars} GitHub ${pkg.stars === 1 ? 'star' : 'stars'}`}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />
+                </svg>
+                {pkg.stars.toLocaleString()} {pkg.stars === 1 ? 'star' : 'stars'}
+              </span>
+            )}
           </div>
           <div class="row-meta">{pkg.tagline}</div>
           <p class="row-desc" set:html={inlineCodeToHtml(pkg.summary)} />

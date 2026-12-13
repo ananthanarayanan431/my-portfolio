@@ -1,4 +1,4 @@
-// Numbers for the "Stats" box in the sidebar.
+// Numbers for the "Stats" list in the sidebar.
 //
 // GitHub followers and public repos are fetched when the site is built and
 // refreshed in the visitor's browser, so these are only fallbacks if GitHub
@@ -8,5 +8,5 @@
 export const SOCIAL_STATS = {
   githubFollowers: 118,
   githubRepos: 98,
-  linkedinFollowers: null as number | null,
+  linkedinFollowers: 3191 as number | null, // as of Nov 2026
 };

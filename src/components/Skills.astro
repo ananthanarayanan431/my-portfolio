@@ -2,15 +2,53 @@
 import { SKILLS } from '../data/skills';
 ---
 
-<div class="chips">
+<dl class="skill-groups">
   {
-    SKILLS.map((group, i) => (
-      <>
-        {i > 0 && <span class="chip-sep" aria-hidden="true" />}
-        {group.items.map((item) => (
-          <span class="chip">{item}</span>
-        ))}
-      </>
+    SKILLS.map((group) => (
+      <div class="skill-group">
+        <dt class="skill-label">{group.category}</dt>
+        <dd class="chips">
+          {group.items.map((item) => (
+            <span class="chip">{item}</span>
+          ))}
+        </dd>
+      </div>
     ))
   }
-</div>
+</dl>
+
+<style>
+  .skill-groups {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .skill-group {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+  }
+
+  .skill-group + .skill-group {
+    border-top: 1px solid var(--line);
+  }
+
+  .skill-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+
+  .skill-group .chips {
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    .skill-group {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

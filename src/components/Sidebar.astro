@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
 import { CONTRIBUTIONS } from '../data/contributions';
 import { inlineCodeToHtml } from '../lib/inline-code';
+import { SOCIAL_STATS } from '../data/social-stats';
 import { filterDrafts, sortPostsByDate } from '../lib/posts';
 
 const RECENT_POSTS = 5;
@@ -12,6 +13,24 @@ const posts = sortPostsByDate(
 
 const github = SITE.socials.find((s) => s.icon === 'github')!;
 const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
+
+// GitHub numbers are fetched at build time (and refreshed in the browser
+// below); SOCIAL_STATS holds the fallbacks and the hand-set LinkedIn count.
+let { githubFollowers, githubRepos } = SOCIAL_STATS;
+try {
+  const res = await fetch(`https://api.github.com/users/${SITE.githubUser}`, {
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  if (res.ok) {
+    const data = (await res.json()) as { followers?: number; public_repos?: number };
+    githubFollowers = data.followers ?? githubFollowers;
+    githubRepos = data.public_repos ?? githubRepos;
+  }
+} catch {
+  // Offline build: keep the fallback numbers.
+}
+const { linkedinFollowers } = SOCIAL_STATS;
+const fmt = (n: number) => n.toLocaleString('en-US');
 ---
 
 <aside class="aside" aria-label="Profile details">
@@ -89,6 +108,63 @@ const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
       </li>
     </ul>
   </div>
+
+  <div class="side-rule side-lg"></div>
+
+  <div class="side-block side-lg">
+    <h3>Stats</h3>
+    <ul class="side-list side-contact side-stats" data-github-user={SITE.githubUser}>
+      <li>
+        <a href={`${github.href}?tab=followers`} target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="4"></circle>
+            <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"></path>
+          </svg>
+          <span><strong data-stat="followers">{fmt(githubFollowers)}</strong> GitHub followers</span>
+        </a>
+      </li>
+      <li>
+        <a href={`${github.href}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+          </svg>
+          <span><strong data-stat="public_repos">{fmt(githubRepos)}</strong> public repositories</span>
+        </a>
+      </li>
+      {
+        linkedinFollowers !== null && (
+          <li>
+            <a href={linkedin.href} target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+              <span><strong>{fmt(linkedinFollowers)}+</strong> LinkedIn followers</span>
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+
+  <script>
+    // Refresh the GitHub numbers so they stay current between deploys.
+    const list = document.querySelector<HTMLElement>('.side-stats[data-github-user]');
+    const user = list?.dataset.githubUser;
+    if (list && user) {
+      fetch(`https://api.github.com/users/${user}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: Record<string, unknown> | null) => {
+          if (!data) return;
+          list.querySelectorAll<HTMLElement>('[data-stat]').forEach((el) => {
+            const value = data[el.dataset.stat!];
+            if (typeof value === 'number') el.textContent = value.toLocaleString('en-US');
+          });
+        })
+        .catch(() => {});
+    }
+  </script>
 
   <section class="side-writing">
     <div class="side-head">
@@ -190,6 +266,11 @@ const linkedin = SITE.socials.find((s) => s.icon === 'linkedin')!;
   .side-contact li a:hover {
     color: var(--text-strong);
     text-decoration: none;
+  }
+
+  .side-stats strong {
+    font-weight: 600;
+    color: var(--text-strong);
   }
 
   .side-contact span {

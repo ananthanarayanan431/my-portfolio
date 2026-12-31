@@ -4,9 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
-// PLACEHOLDER: replace `site` with your real domain before deploying.
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://ananthanarayanan.com',
   integrations: [mdx(), sitemap()],
   vite: { plugins: [tailwindcss()] },
 });

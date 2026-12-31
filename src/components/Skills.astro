@@ -2,7 +2,7 @@
 import { SKILLS } from '../data/skills';
 ---
 
-{/* Without JavaScript this is the sorted list; the script turns it into the loose pile. */}
+{/* Sorted by default. The script adds the toggle, which drops the same pills into a loose pile. */}
 <div class="skills" data-skills>
   <div class="skills-toggle" role="group" aria-label="Skills layout" data-skills-toggle hidden>
     <button type="button" data-view="loose" aria-pressed="false">Loose</button>
@@ -43,8 +43,6 @@ import { SKILLS } from '../data/skills';
     const pills = [...root.querySelectorAll<HTMLElement>('[data-pill]')];
     const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const cleanup = new AbortController();
-    const { signal } = cleanup;
 
     let view: View = 'sorted';
     let visible = false;
@@ -102,12 +100,17 @@ import { SKILLS } from '../data/skills';
       width = root!.clientWidth;
       const height = pileHeight(sizes, width);
 
+      // The list can be taller than the pile's box: lift it whole, so its last row starts on
+      // the floor and no rows are squashed together.
+      const listBottom = Math.max(...listed.map((p, i) => p.y + sizes[i].height / 2));
+      const lift = Math.max(0, listBottom - height);
+
       // Reversed so the last groups land first and languages end up on top.
       const above = dropPositions([...sizes].reverse(), width).reverse();
       const start =
         from === 'above'
           ? above
-          : listed.map((p, i) => ({ x: p.x, y: Math.min(p.y, height - sizes[i].height) }));
+          : listed.map((p) => ({ x: p.x, y: p.y - lift }));
 
       const place = (i: number, x: number, y: number, angle: number) => {
         const { width: w, height: h } = sizes[i];
@@ -132,7 +135,7 @@ import { SKILLS } from '../data/skills';
         }
         return;
       }
-      if (id !== run || signal.aborted) return;
+      if (id !== run) return;
 
       const { Bodies, Composite, Constraint: Constraints, Engine, Sleeping } = Matter;
       const engine = Engine.create({
@@ -269,40 +272,22 @@ import { SKILLS } from '../data/skills';
       }),
     );
 
-    let started = false;
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        if (!visible) return;
-        if (started) {
-          resumePile?.();
-          return;
-        }
-        started = true;
-        // Pill widths depend on the web font.
-        const font = getComputedStyle(pills[0]).font;
-        void document.fonts.load(font).catch(() => []).then(() => {
-          if (!signal.aborted && view === 'loose') void showLoose('above');
-        });
-      },
-      { threshold: 0.15 },
-    );
+    // Pause the physics while the pile is off screen.
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) resumePile?.();
+    });
 
     let resizeTimer = 0;
     const resized = new ResizeObserver(() => {
-      if (!started || view !== 'loose' || root.clientWidth === width) return;
+      if (view !== 'loose' || root.clientWidth === width) return;
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         if (view === 'loose') void showLoose('above');
       }, 200);
     });
 
-    // Reserve the pile's space now, so the page doesn't jump when the drop starts.
     toggle.hidden = false;
-    const sizes = pills.map((p) => ({ width: p.offsetWidth, height: p.offsetHeight }));
-    setView('loose');
-    root.style.height = `${pileHeight(sizes, width)}px`;
-    pills.forEach((p) => (p.style.transform = 'translateY(-200px)'));
     seen.observe(root);
     resized.observe(root);
 
@@ -313,7 +298,6 @@ import { SKILLS } from '../data/skills';
         endPile();
         seen.disconnect();
         resized.disconnect();
-        cleanup.abort();
       },
       { once: true },
     );

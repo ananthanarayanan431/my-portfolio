@@ -9,7 +9,7 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
-    // Only imported on scroll, so Vite would miss it at startup and the dev server could
+    // Only imported on demand, so Vite would miss it at startup and the dev server could
     // answer 504 for it after `astro check` or a build rewrites the shared cache.
     optimizeDeps: { include: ['matter-js'] },
   },

@@ -2,37 +2,371 @@
 import { SKILLS } from '../data/skills';
 ---
 
-<dl class="skill-groups">
-  {
-    SKILLS.map((group) => (
-      <div class="skill-group">
-        <dt class="skill-label">{group.category}</dt>
-        <dd class="chips">
-          {group.items.map((item) => (
-            <span class="chip">{item}</span>
-          ))}
-        </dd>
-      </div>
-    ))
+{/* Sorted by default. The script adds the toggle, which drops the same pills into a loose pile. */}
+<div class="skills" data-skills>
+  <div class="skills-toggle" role="group" aria-label="Skills layout" data-skills-toggle hidden>
+    <button type="button" data-view="loose" aria-pressed="false">Loose</button>
+    <button type="button" data-view="sorted" aria-pressed="true">Sorted</button>
+  </div>
+  <dl class="skill-groups">
+    {
+      SKILLS.map((group) => (
+        <div class="skill-group">
+          <dt class="skill-label">{group.category}</dt>
+          <dd class="skill-pills">
+            {group.items.map((item) => (
+              <span class={`pill pill-${group.tone}`} data-pill>
+                {item}
+              </span>
+            ))}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<script>
+  import type { Body, Constraint } from 'matter-js';
+  import { dropPositions, pileHeight } from '../lib/skills-pile';
+
+  type View = 'loose' | 'sorted';
+  // Small steps stop pills being squeezed into each other at the bottom of a tall, narrow pile.
+  const STEP = 1000 / 240;
+
+  function initSkills() {
+    const root = document.querySelector<HTMLElement>('[data-skills]');
+    const toggle = root?.querySelector<HTMLElement>('[data-skills-toggle]');
+    if (!root || !toggle || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+
+    const pills = [...root.querySelectorAll<HTMLElement>('[data-pill]')];
+    const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let view: View = 'sorted';
+    let visible = false;
+    let width = root.clientWidth;
+    /** Bumped on every layout change so a slow library load can't revive an old one. */
+    let run = 0;
+    let stopPile: (() => void) | undefined;
+    let resumePile: (() => void) | undefined;
+
+    function setView(next: View) {
+      view = next;
+      root!.classList.toggle('is-loose', next === 'loose');
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === next)));
+    }
+
+    function endPile() {
+      run += 1;
+      stopPile?.();
+      stopPile = resumePile = undefined;
+    }
+
+    function showSorted(animate: boolean) {
+      const before = pills.map((p) => p.getBoundingClientRect());
+      const transforms = pills.map((p) => p.style.transform);
+      endPile();
+      setView('sorted');
+      root!.style.height = '';
+      pills.forEach((p) => (p.style.transform = ''));
+      if (!animate || reduceMotion.matches) return;
+
+      pills.forEach((pill, i) => {
+        const now = pill.getBoundingClientRect();
+        const dx = before[i].left + before[i].width / 2 - (now.left + now.width / 2);
+        const dy = before[i].top + before[i].height / 2 - (now.top + now.height / 2);
+        const angle = /rotate\([^)]*\)/.exec(transforms[i])?.[0] ?? '';
+        pill.animate(
+          [{ transform: `translate(${dx}px, ${dy}px) ${angle}` }, { transform: 'none' }],
+          { duration: 450, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+        );
+      });
+    }
+
+    /** Drop the pills from above, or let them fall from where they sit in the sorted list. */
+    async function showLoose(from: 'above' | 'list') {
+      endPile();
+      const id = run;
+      pills.forEach((p) => p.getAnimations().forEach((a) => a.cancel()));
+
+      const box = root!.getBoundingClientRect();
+      const listed = pills.map((p) => {
+        const r = p.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      const sizes = pills.map((p) => ({ width: p.offsetWidth, height: p.offsetHeight }));
+      width = root!.clientWidth;
+      const height = pileHeight(sizes, width);
+
+      // The list can be taller than the pile's box: lift it whole, so its last row starts on
+      // the floor and no rows are squashed together.
+      const listBottom = Math.max(...listed.map((p, i) => p.y + sizes[i].height / 2));
+      const lift = Math.max(0, listBottom - height);
+
+      // Reversed so the last groups land first and languages end up on top.
+      const above = dropPositions([...sizes].reverse(), width).reverse();
+      const start =
+        from === 'above'
+          ? above
+          : listed.map((p) => ({ x: p.x, y: p.y - lift }));
+
+      const place = (i: number, x: number, y: number, angle: number) => {
+        const { width: w, height: h } = sizes[i];
+        // A pill looks the same after a half turn, so drop those to keep its text upright.
+        const upright = angle - Math.round(angle / Math.PI) * Math.PI;
+        pills[i].style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${upright}rad)`;
+      };
+
+      setView('loose');
+      root!.style.height = `${height}px`;
+      start.forEach((p, i) => place(i, p.x, p.y, 0));
+
+      let Matter: typeof import('matter-js');
+      try {
+        const mod = await import('matter-js');
+        Matter = mod.default ?? mod;
+      } catch {
+        // No pile without the library: keep the list, and don't offer a dead button.
+        if (id === run) {
+          showSorted(false);
+          toggle!.hidden = true;
+        }
+        return;
+      }
+      if (id !== run) return;
+
+      const { Bodies, Composite, Constraint: Constraints, Engine, Sleeping } = Matter;
+      const engine = Engine.create({
+        enableSleeping: true,
+        positionIterations: 12,
+        velocityIterations: 8,
+      });
+      const bodies = start.map((p, i) => {
+        const { width: w, height: h } = sizes[i];
+        return Bodies.rectangle(p.x, p.y, w, h, {
+          chamfer: { radius: h / 2 - 0.5 },
+          angle: (Math.random() - 0.5) * 0.5,
+          friction: 0.35,
+          restitution: 0.15,
+          sleepThreshold: 240,
+        });
+      });
+      const T = 200;
+      const TALL = height + 8000;
+      const fixed = { isStatic: true, friction: 0.35 };
+      Composite.add(engine.world, [
+        ...bodies,
+        Bodies.rectangle(width / 2, height + T / 2, width + T * 2, T, fixed),
+        Bodies.rectangle(-T / 2, height - TALL / 2, T, TALL, fixed),
+        Bodies.rectangle(width + T / 2, height - TALL / 2, T, TALL, fixed),
+      ]);
+
+      const draw = () =>
+        bodies.forEach((b, i) => place(i, b.position.x, b.position.y, b.angle));
+
+      let frame = 0;
+      let last = 0;
+      let debt = 0;
+      let drag: { body: Body; link: Constraint } | undefined;
+
+      const tick = (time: number) => {
+        // Fixed steps keep the speed the same on 60Hz and 120Hz screens.
+        debt = Math.min(debt + (last ? time - last : STEP), STEP * 12);
+        last = time;
+        while (debt >= STEP) {
+          Engine.update(engine, STEP);
+          debt -= STEP;
+        }
+        draw();
+        const resting = !drag && bodies.every((b) => b.isSleeping);
+        frame = visible && !resting ? requestAnimationFrame(tick) : 0;
+      };
+      const resume = () => {
+        if (frame) return;
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      };
+
+      const pile = new AbortController();
+      const at = (e: PointerEvent) => {
+        const r = root!.getBoundingClientRect();
+        return {
+          x: Math.min(Math.max(e.clientX - r.left, 0), width),
+          y: Math.min(Math.max(e.clientY - r.top, 0), height),
+        };
+      };
+      const release = () => {
+        if (!drag) return;
+        Composite.remove(engine.world, drag.link);
+        drag = undefined;
+        root!.classList.remove('is-dragging');
+      };
+
+      pills.forEach((pill, i) => {
+        pill.addEventListener(
+          'pointerdown',
+          (e) => {
+            // Touch is left alone so swiping over the pile still scrolls the page.
+            if (e.pointerType === 'touch' || e.button !== 0) return;
+            e.preventDefault();
+            release();
+            const body = bodies[i];
+            const point = at(e);
+            // Wake everything: pills resting on this one must fall when it leaves.
+            bodies.forEach((b) => Sleeping.set(b, false));
+            const link = Constraints.create({
+              pointA: point,
+              bodyB: body,
+              pointB: { x: point.x - body.position.x, y: point.y - body.position.y },
+              length: 0,
+              stiffness: 0.15,
+              damping: 0.1,
+            });
+            Composite.add(engine.world, link);
+            drag = { body, link };
+            root!.classList.add('is-dragging');
+            resume();
+          },
+          { signal: pile.signal },
+        );
+      });
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!drag) return;
+          Sleeping.set(drag.body, false);
+          drag.link.pointA = at(e);
+        },
+        { signal: pile.signal },
+      );
+      window.addEventListener('pointerup', release, { signal: pile.signal });
+      window.addEventListener('pointercancel', release, { signal: pile.signal });
+
+      stopPile = () => {
+        cancelAnimationFrame(frame);
+        release();
+        pile.abort();
+        Engine.clear(engine);
+      };
+      resumePile = resume;
+
+      if (reduceMotion.matches) {
+        // Skip the fall and show the settled pile.
+        for (let n = 0; n < 2400 && !bodies.every((b) => b.isSleeping); n++) {
+          Engine.update(engine, STEP);
+        }
+        draw();
+      } else {
+        resume();
+      }
+    }
+
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const next = button.dataset.view as View;
+        if (next === view) return;
+        if (next === 'sorted') showSorted(true);
+        else void showLoose('list');
+      }),
+    );
+
+    // Pause the physics while the pile is off screen.
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) resumePile?.();
+    });
+
+    let resizeTimer = 0;
+    const resized = new ResizeObserver(() => {
+      if (view !== 'loose' || root.clientWidth === width) return;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (view === 'loose') void showLoose('above');
+      }, 200);
+    });
+
+    toggle.hidden = false;
+    seen.observe(root);
+    resized.observe(root);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.clearTimeout(resizeTimer);
+        endPile();
+        seen.disconnect();
+        resized.disconnect();
+      },
+      { once: true },
+    );
   }
-</dl>
+
+  document.addEventListener('astro:page-load', initSkills);
+</script>
 
 <style>
+  .skills {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skills-toggle {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 10px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .skills-toggle[hidden] {
+    display: none;
+  }
+
+  .skills-toggle button {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .skills-toggle button:hover {
+    color: var(--text-strong);
+  }
+
+  .skills-toggle button[aria-pressed='true'] {
+    background: var(--line-2);
+    color: var(--text-strong);
+  }
+
   .skill-groups {
     margin: 0;
-    border-top: 1px solid var(--line);
   }
 
   .skill-group {
     display: grid;
-    grid-template-columns: 170px 1fr;
+    grid-template-columns: 150px 1fr;
     gap: 12px;
-    align-items: baseline;
+    align-items: center;
     padding: 10px 0;
   }
 
   .skill-group + .skill-group {
     border-top: 1px solid var(--line);
+  }
+
+  .skill-group:last-child {
+    padding-bottom: 0;
   }
 
   .skill-label {
@@ -41,8 +375,44 @@ import { SKILLS } from '../data/skills';
     color: var(--text-strong);
   }
 
-  .skill-group .chips {
+  .skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     margin: 0;
+  }
+
+  /* Each pill is a soft tint of one theme color, mixed onto the page background. */
+  .pill {
+    --tone: var(--text-strong);
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    line-height: 32px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--tone) 80%, var(--text-strong));
+    background: color-mix(in srgb, var(--tone) 13%, var(--bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 32%, var(--bg));
+  }
+
+  .pill-accent {
+    --tone: var(--accent);
+  }
+
+  .pill-gold {
+    --tone: var(--gold);
+  }
+
+  .pill-plain {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  .pill-muted {
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   @media (max-width: 600px) {
@@ -50,5 +420,39 @@ import { SKILLS } from '../data/skills';
       grid-template-columns: 1fr;
       gap: 6px;
     }
+
+    .pill {
+      padding: 0 12px;
+      font-size: 0.8125rem;
+      line-height: 30px;
+    }
+  }
+
+  .is-loose .skill-group {
+    border-color: transparent;
+  }
+
+  /* Loose: pills leave the list and are positioned by the script. Labels stay for screen readers. */
+  .is-loose .pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: grab;
+    user-select: none;
+    will-change: transform;
+  }
+
+  .is-loose.is-dragging,
+  .is-loose.is-dragging .pill {
+    cursor: grabbing;
+  }
+
+  .is-loose .skill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

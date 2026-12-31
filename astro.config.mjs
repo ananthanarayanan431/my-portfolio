@@ -4,9 +4,13 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
-// PLACEHOLDER: replace `site` with your real domain before deploying.
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://ananthanarayanan.com',
   integrations: [mdx(), sitemap()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // Only imported on demand, so Vite would miss it at startup and the dev server could
+    // answer 504 for it after `astro check` or a build rewrites the shared cache.
+    optimizeDeps: { include: ['matter-js'] },
+  },
 });

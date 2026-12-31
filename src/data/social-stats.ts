@@ -6,7 +6,7 @@
 // so `linkedinFollowers` is set by hand; leave it null to hide that cell.
 
 export const SOCIAL_STATS = {
-  githubFollowers: 118,
+  githubFollowers: 117,
   githubRepos: 98,
-  linkedinFollowers: 3191 as number | null, // as of Nov 2026
+  linkedinFollowers: 3257 as number | null, // as of Dec 2026
 };

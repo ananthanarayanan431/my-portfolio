@@ -27,7 +27,7 @@ export const PACKAGES: Package[] = [
     registryUrl: 'https://pypi.org/project/endofmodel/',
     logo: '/logos/packages/endofmodel.svg',
     tags: ['OpenAI', 'Anthropic', 'LiteLLM', 'LangChain'],
-    stars: 6,
+    stars: 7,
   },
   {
     name: 'redactllm',
